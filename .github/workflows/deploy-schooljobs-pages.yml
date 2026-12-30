@@ -63,7 +63,7 @@ jobs:
 
           export default defineConfig({
             plugins: [react()],
-            base: '/SchoolJobs-Ethiopia/'
+            base: '/School-Jobs-Ethiopia/'
           })
           EOF
 
