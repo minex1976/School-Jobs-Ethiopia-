@@ -1,0 +1,70 @@
+name: Verify SchoolJobs Ethiopia v1.9.0
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Test backend and build frontend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Locate and extract v1.9.0 package
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          ZIP="SchoolJobs-Ethiopia-v1.9.0-Render-ready.zip"
+          DEST="$RUNNER_TEMP/sje-v190"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "::error::Cannot find $ZIP in the repository root."
+            exit 1
+          fi
+
+          mkdir -p "$DEST"
+          unzip -q "$ZIP" -d "$DEST"
+
+          PROJECT="$DEST/SchoolJobs-Ethiopia"
+
+          test -f "$PROJECT/backend/package.json" || {
+            echo "::error::Backend package.json not found."
+            exit 1
+          }
+
+          test -f "$PROJECT/frontend/package.json" || {
+            echo "::error::Frontend package.json not found."
+            exit 1
+          }
+
+          echo "PROJECT_DIR=$PROJECT" >> "$GITHUB_ENV"
+
+      - name: Install backend dependencies and run tests
+        working-directory: ${{ env.PROJECT_DIR }}/backend
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+
+      - name: Install frontend dependencies and build
+        working-directory: ${{ env.PROJECT_DIR }}/frontend
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+
+      - name: Upload production build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: schooljobs-ethiopia-v1.9.0-frontend-build
+          path: ${{ env.PROJECT_DIR }}/frontend/dist
+          if-no-files-found: error
