@@ -25,7 +25,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          ZIP= "SchoolJobs-Ethiopia-v1.9.1-Invitation-Release-Candidate.zip"
+          ZIP= "SchoolJobs-Ethiopia-v1.9.3-Application-Invitation-Fix.zip"
           DEST="$RUNNER_TEMP/sje-v190"
 
           if [ ! -f "$ZIP" ]; then
